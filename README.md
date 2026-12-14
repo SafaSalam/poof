@@ -75,7 +75,7 @@ If no driver is available, POOF! explains what to install and keeps running in
 
 | Control | What it does |
 |---|---|
-| Effect cards | Select the effect used by ENTER / EXIT (double-click a card to play it) |
+| Effect cards | **Click to play**: vanish if you're visible, reappear if you're invisible. The last card clicked is also used by ENTER / EXIT |
 | **ENTER** | Appear with the selected effect (when invisible) |
 | **EXIT** | Disappear with the selected effect (when visible) |
 | **RANDOM** | Random effect in the right direction, never the same one twice in a row |

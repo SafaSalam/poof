@@ -103,5 +103,6 @@ QPushButton#randomButton {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:1, 
 QPushButton#randomButton:hover {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #9358F5, stop:1 #5B26B0); }}
 QPushButton#resetButton {{ background: {BG_CARD}; border: 1px solid {BORDER}; color: {TEXT_DIM}; }}
 QPushButton#resetButton:hover {{ border-color: {TEXT_DIM}; color: {TEXT}; }}
+QPushButton[role="big"][compact="true"] {{ padding: 9px 8px; font-size: 15px; min-height: 20px; border-radius: 14px; }}
 QPushButton[role="big"]:pressed {{ padding-top: 18px; padding-bottom: 14px; }}
 """

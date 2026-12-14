@@ -6,7 +6,7 @@ import threading
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import (QButtonGroup, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton,
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton,
                                QSizePolicy, QVBoxLayout, QWidget)
 
 from ..config import Settings
@@ -52,8 +52,8 @@ class MainWindow(QMainWindow):
         self.selected = settings.selected_effect if settings.selected_effect in REGISTRY else "poof"
         self.view = "processed"
         self.setWindowTitle("POOF! — Cinematic Virtual Camera")
-        self.resize(1440, 900)
-        self.setMinimumSize(1100, 720)
+        self.setMinimumSize(760, 520)
+        self._fit_to_screen()
         self.setStyleSheet(theme.QSS)
 
         root = QWidget()
@@ -144,8 +144,8 @@ class MainWindow(QMainWindow):
         for eid, cls in REGISTRY.items():
             card = EffectCard(eid, cls.name, cls.tagline, cls.accent, HOTKEY_HINTS.get(eid, ""))
             card.setChecked(eid == self.selected)
-            card.clicked.connect(lambda _=False, k=eid: self._select(k))
-            card.triggered.connect(self._play_selected)
+            # one click plays the effect: vanish if visible, appear if invisible
+            card.clicked.connect(lambda _=False, k=eid: self._play_selected(k))
             self.card_group.addButton(card)
             self.cards[eid] = card
             cards.addWidget(card)
@@ -192,6 +192,9 @@ class MainWindow(QMainWindow):
         self._stats_timer.start(250)
         self._last_state = None
         self._scan_cameras()
+        self._apply_compact()
+        QTimer.singleShot(1200, lambda: self.toast.show_message(
+            "Click an effect to vanish · click again to reappear  (or Ctrl+Shift+P)", "info", 5000))
         if settings.vcam_autostart:
             QTimer.singleShot(600, self._toggle_vcam)
 
@@ -214,7 +217,8 @@ class MainWindow(QMainWindow):
         self.toast.show_message(f"{REGISTRY[eid].name} selected", "info", 900)
 
     def _play_selected(self, eid: str) -> None:
-        self._select(eid)
+        self.selected = eid
+        self.settings.selected_effect = eid
         self.cards[eid].setChecked(True)
         self._report(self.pipeline.stage.toggle(eid))
 
@@ -391,9 +395,40 @@ class MainWindow(QMainWindow):
         self.pill_lat.set(f"{st.latency_ms:.0f} ms", "ok" if st.latency_ms < 120 else "warn" if st.latency_ms < 250 else "bad")
         self.preview.fps_text = f"{fps:.0f} FPS · {st.latency_ms:.0f} MS"
 
+    # ------------------------------------------------------------- layout
+    def _fit_to_screen(self) -> None:
+        """Open at a size that fits the screen (laptops, 125-150 % display scaling)."""
+        screen = self.screen() or QApplication.primaryScreen()
+        if screen is None:
+            self.resize(1280, 800)
+            return
+        avail = screen.availableGeometry()
+        w = min(1440, int(avail.width() * 0.94))
+        h = min(900, int(avail.height() * 0.92))
+        self.resize(w, h)
+        self.move(avail.left() + (avail.width() - w) // 2, avail.top() + (avail.height() - h) // 2)
+        if avail.width() < 1100 or avail.height() < 680:
+            self.setWindowState(Qt.WindowMaximized)
+
+    def _apply_compact(self) -> None:
+        """Drop secondary chrome when the window is small so the controls never get cut off."""
+        w, h = self.width(), self.height()
+        self.pill_lat.setVisible(w >= 1380)
+        self.pill_fps.setVisible(w >= 1280)  # FPS/latency are also shown on the preview HUD
+        self.pill_seg.setVisible(w >= 1120)
+        compact = h < 760 or w < 1100
+        for card in self.cards.values():
+            card.set_compact(compact)
+        for b in (self.enter_btn, self.exit_btn, self.random_btn, self.reset_btn):
+            if b.property("compact") != compact:
+                b.setProperty("compact", compact)
+                b.style().unpolish(b)
+                b.style().polish(b)
+
     # ------------------------------------------------------------------ close
     def resizeEvent(self, e) -> None:
         super().resizeEvent(e)
+        self._apply_compact()
         if self.toast.isVisible():
             par = self.toast.parentWidget()
             self.toast.move((par.width() - self.toast.width()) // 2, par.height() - self.toast.height() - 40)

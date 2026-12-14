@@ -196,7 +196,8 @@ class EffectCard(QAbstractButton):
         self.effect_id, self.title, self.tagline, self.accent, self.hotkey = effect_id, title, tagline, accent, hotkey
         self.setCheckable(True)
         self.setCursor(Qt.PointingHandCursor)
-        self.setMinimumSize(150, 128)
+        self._compact = False
+        self.setMinimumSize(140, 128)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self._glow = 0.0
         self._t = 0.0
@@ -206,10 +207,18 @@ class EffectCard(QAbstractButton):
         self._timer.timeout.connect(self._tick)
         self._timer.start(40)
         self.toggled.connect(lambda _: self._animate())
-        self.setToolTip(f"{title} — {tagline}\nClick to select · double-click to play")
+        self.setToolTip(f"{title} — {tagline}\nClick to play: vanish if you're visible, appear if you're invisible")
 
     def sizeHint(self) -> QSize:
-        return QSize(200, 128)
+        return QSize(200, 84 if self._compact else 128)
+
+    def set_compact(self, on: bool) -> None:
+        if on != self._compact:
+            self._compact = on
+            self.setMinimumSize(140, 84 if on else 128)
+            self.setMaximumHeight(84 if on else 128)
+            self.updateGeometry()
+            self.update()
 
     def _set_glow(self, v) -> None:
         self._glow = float(v)
@@ -269,7 +278,10 @@ class EffectCard(QAbstractButton):
         p.setBrush(QBrush(bg))
         p.drawRoundedRect(r, 18, 18)
         # radial light behind icon
-        icon_r = QRectF(r.left() + 16, r.top() + 16, 46, 46)
+        if self._compact:
+            icon_r = QRectF(r.left() + 12, r.center().y() - 20, 40, 40)
+        else:
+            icon_r = QRectF(r.left() + 16, r.top() + 16, 46, 46)
         rg = QRadialGradient(icon_r.center(), 40)
         halo = QColor(acc)
         halo.setAlpha(int(60 + 90 * g))
@@ -281,19 +293,22 @@ class EffectCard(QAbstractButton):
         _draw_icon(p, self.effect_id, icon_r, acc, self._t)
         # text
         f = QFont(self.font())
-        f.setPixelSize(17)
+        f.setPixelSize(15 if self._compact else 17)
         f.setWeight(QFont.Black)
         f.setLetterSpacing(QFont.AbsoluteSpacing, 1.5)
         p.setFont(f)
         p.setPen(QColor(theme.TEXT))
-        p.drawText(QRectF(r.left() + 16, r.top() + 68, r.width() - 24, 24), Qt.AlignLeft | Qt.AlignVCenter, self.title)
-        f.setPixelSize(11)
-        f.setWeight(QFont.Normal)
-        f.setLetterSpacing(QFont.AbsoluteSpacing, 0)
-        p.setFont(f)
-        p.setPen(QColor(theme.TEXT_DIM))
-        p.drawText(QRectF(r.left() + 16, r.top() + 92, r.width() - 24, 18), Qt.AlignLeft | Qt.AlignVCenter, self.tagline)
-        if self.hotkey:
+        if self._compact:
+            p.drawText(QRectF(icon_r.right() + 12, r.top(), r.width() - 70, r.height()), Qt.AlignLeft | Qt.AlignVCenter, self.title)
+        else:
+            p.drawText(QRectF(r.left() + 16, r.top() + 68, r.width() - 24, 24), Qt.AlignLeft | Qt.AlignVCenter, self.title)
+            f.setPixelSize(11)
+            f.setWeight(QFont.Normal)
+            f.setLetterSpacing(QFont.AbsoluteSpacing, 0)
+            p.setFont(f)
+            p.setPen(QColor(theme.TEXT_DIM))
+            p.drawText(QRectF(r.left() + 16, r.top() + 92, r.width() - 24, 18), Qt.AlignLeft | Qt.AlignVCenter, self.tagline)
+        if self.hotkey and not self._compact:
             f.setPixelSize(10)
             f.setWeight(QFont.Bold)
             p.setFont(f)
@@ -305,7 +320,7 @@ class EffectCard(QAbstractButton):
             p.drawRoundedRect(kr, 6, 6)
             p.setPen(QColor(theme.TEXT_DIM))
             p.drawText(kr, Qt.AlignCenter, self.hotkey)
-        if sel:
+        if sel and not self._compact:
             f.setPixelSize(9)
             f.setWeight(QFont.Black)
             f.setLetterSpacing(QFont.AbsoluteSpacing, 1.5)
@@ -333,7 +348,7 @@ class PreviewWidget(QWidget):
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
-        self.setMinimumSize(480, 270)
+        self.setMinimumSize(320, 180)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self._img: QImage | None = None
         self.state = "IDLE"

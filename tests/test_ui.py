@@ -33,9 +33,10 @@ def test_window_buttons_and_hotkeys(monkeypatch, tmp_path):
 
         pump(0.8)
         assert win.preview._img is not None
-        win.cards["teleport"].click()
+        win.cards["teleport"].click()  # one click plays the effect
         assert win.selected == "teleport"
-        win.exit_btn.click()
+        assert p.director.state == PresenceState.DISAPPEARING
+        win.exit_btn.click()  # rejected while busy, must not crash
         assert p.director.state == PresenceState.DISAPPEARING
         win.hotkeys.fire("cancel")
         pump(0.1)
@@ -52,5 +53,10 @@ def test_window_buttons_and_hotkeys(monkeypatch, tmp_path):
         win.rehearse_btn.setChecked(False)
         win.reset_btn.click()
         assert p.director.state == PresenceState.IDLE
+        # small laptop window: every control must still be on screen
+        win.resize(1024, 600)
+        pump(0.3)
+        br = win.reset_btn.mapTo(win, win.reset_btn.rect().bottomRight())
+        assert br.x() <= win.width() and br.y() <= win.height()
     finally:
         win.close()
