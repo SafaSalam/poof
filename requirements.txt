@@ -1,0 +1,8 @@
+numpy>=1.26
+opencv-contrib-python>=4.9     # contrib build provides cv2.ximgproc.guidedFilter (pure-NumPy fallback exists)
+mediapipe>=0.10.14             # Image Segmenter (Tasks API); model file is bundled
+PySide6>=6.6
+pyvirtualcam>=0.11
+pynput>=1.7                    # optional: system-wide hotkeys
+pygrabber>=0.2; sys_platform == "win32"   # optional: real webcam names on Windows
+Pillow>=10                     # only for tools/render_demo.py GIF output

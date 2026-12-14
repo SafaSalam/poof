@@ -1,0 +1,5 @@
+POOF! bundles the MediaPipe "Selfie Segmenter" model (poof/assets/models/selfie_segmenter.tflite),
+Copyright Google LLC, licensed under the Apache License 2.0:
+https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf
+The optional multiclass selfie model is downloaded at runtime from Google's MediaPipe model storage
+under the same license.
