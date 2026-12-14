@@ -45,7 +45,42 @@ the unmodified frame (test threshold 0.90):
 
 ## 10-minute soak test
 
-_Results are being recorded and will be added here; see the latest commit._
+`python tools/soak_test.py --minutes 10` at 1280×720 @ 30 fps on a 4-vCPU cloud VM: real
+`CameraManager` reading a looping photo, real MediaPipe segmentation, an effect triggered every
+4 s for the whole run (so an effect is animating nearly all the time, the worst case),
+virtual-camera output thread into a counting sink.
+
+- duration: 10.0 min, effects completed: 149, rejected triggers: 0
+- virtual-camera frames sent: 18093 (30.0 fps average, started=True)
+- render fps: median 27.4, 5th pct 23.7
+- vcam fps: median 30.0, 5th pct 30.0
+- latency (capture→output): median 59 ms, 95th pct 89 ms
+- RSS: 247 MB → 316 MB
+- frames rendered: 16413, camera reconnects: 0, segmentation error: none
+
+Per-minute log:
+
+```
+ 1.0 min | render  27.3 fps (32.5 ms avg,  48.0 max) | vcam  30.0 fps | seg  30.1 fps (16.1 ms) | latency    49 ms | effects 15 | RSS    309 MB
+ 2.0 min | render  26.3 fps (28.8 ms avg,  51.2 max) | vcam  30.0 fps | seg  30.1 fps (15.8 ms) | latency    24 ms | effects 30 | RSS    317 MB
+ 3.0 min | render  27.9 fps (27.7 ms avg,  55.4 max) | vcam  30.0 fps | seg  30.1 fps (19.3 ms) | latency    46 ms | effects 45 | RSS    320 MB
+ 4.0 min | render  25.9 fps (35.3 ms avg,  57.7 max) | vcam  30.0 fps | seg  30.1 fps (15.7 ms) | latency    26 ms | effects 60 | RSS    315 MB
+ 5.0 min | render  28.3 fps (30.7 ms avg,  44.8 max) | vcam  30.0 fps | seg  30.1 fps (16.1 ms) | latency    41 ms | effects 75 | RSS    315 MB
+ 6.0 min | render  26.4 fps (29.0 ms avg,  51.4 max) | vcam  30.0 fps | seg  30.0 fps (15.4 ms) | latency    26 ms | effects 90 | RSS    315 MB
+ 7.0 min | render  30.2 fps (24.4 ms avg,  35.3 max) | vcam  30.0 fps | seg  30.0 fps (15.7 ms) | latency    45 ms | effects 105 | RSS    303 MB
+ 8.0 min | render  27.0 fps (34.3 ms avg,  46.6 max) | vcam  30.0 fps | seg  30.0 fps (15.4 ms) | latency    49 ms | effects 120 | RSS    317 MB
+ 9.0 min | render  26.8 fps (32.4 ms avg,  50.3 max) | vcam  30.1 fps | seg  30.0 fps (15.6 ms) | latency    55 ms | effects 135 | RSS    303 MB
+```
+
+**Reading the numbers:**
+- The virtual camera delivered a constant **30.0 fps** (5th percentile 30.0) for the full 10 minutes.
+- Rendering averaged ~27 fps because an effect was on screen almost continuously. When a
+  render frame runs late, the output thread repeats the previous frame, so the meeting stream
+  never stutters. With no effect playing, rendering is nearly free (see PERFORMANCE.md).
+- 149 effects completed, 0 triggers were rejected, and there were 0 errors.
+- Memory rose during the first minute while models, noise textures and buffers warmed up
+  (247 → ~310 MB), then stayed flat between 303 and 320 MB for the remaining nine minutes, with no leak.
+
 
 ## What needs a real machine
 

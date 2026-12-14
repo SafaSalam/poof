@@ -25,6 +25,7 @@ from your silhouette, your body dissolves along an energy front, a portal reveal
 its core.
 
 ![POOF! main window](docs/media/screenshot_main.png)
+<sub>Main window. The preview shows the painted stand-in presenter fed through the developer test source.</sub>
 
 ## Features
 
@@ -140,8 +141,8 @@ desktop CPU is faster. Full tables: **[docs/PERFORMANCE.md](docs/PERFORMANCE.md)
 | Invisible (clean-plate background) | 5.5 ms | 7.8 ms |
 | Effects + compositing (range across all 8 variants) | 21–28 ms | 28–39 ms |
 
-The 10-minute soak test holds a steady 30 fps virtual-camera output with ~50 ms
-capture-to-output latency (results in [docs/TESTING.md](docs/TESTING.md)). Recommended:
+The 10-minute soak test (149 effects back to back) held a constant 30 fps virtual-camera
+output with 59 ms median / 89 ms p95 capture-to-output latency and flat memory (results in [docs/TESTING.md](docs/TESTING.md)). Recommended:
 **1280×720 @ 30 fps** with the Fast model; the Quality model (~85 ms/frame on this VM) is
 best on a fast CPU. The FPS pill's tooltip shows per-stage timings live.
 
