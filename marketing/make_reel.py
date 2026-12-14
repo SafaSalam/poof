@@ -37,7 +37,6 @@ sys.path.insert(0, str(HERE))
 
 from poof.core.compositor import Compositor  # noqa: E402
 from poof.core.state_machine import EffectDirector  # noqa: E402
-from poof.fx import REGISTRY  # noqa: E402
 from poof.fx.base import FrameContext, FxLayers  # noqa: E402
 
 W, H, FPS, DURATION = 1080, 1920, 30, 15.0
