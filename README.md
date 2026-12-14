@@ -168,6 +168,6 @@ What's covered, and how: [docs/TESTING.md](docs/TESTING.md).
 - The segmentation model (MediaPipe Selfie Segmenter, Apache-2.0) is **bundled**, so it works
   offline. The optional Quality model downloads on first use. No paid APIs.
 
-## Licence notes
+## License
 
-POOF!'s code is yours to license. The bundled MediaPipe model is Apache-2.0 (see `NOTICE`).
+MIT, see [LICENSE](LICENSE). The bundled MediaPipe selfie segmentation model is Apache-2.0, see [NOTICE](NOTICE).
